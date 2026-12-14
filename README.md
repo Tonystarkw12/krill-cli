@@ -25,11 +25,13 @@ Requires Python 3.10 or newer.
 pipx install git+https://github.com/Tonystarkw12/krill-cli.git
 ```
 
-If the default branch has not been pushed yet, install the local checkout:
+From a local checkout, install the current directory with `pipx`:
 
 ```bash
-python -m pip install .
+pipx install .
 ```
+
+For a one-off source checkout:
 
 ## Authenticate once in Chrome
 
@@ -42,15 +44,26 @@ krill --balance
 ```
 
 The CLI reads Chrome's cookie database read-only and decrypts only the
-`krill_jwt` and `_kfp` cookies for `krill-code.com`. Values stay in memory and
-are never printed or written by the CLI.
+`krill_jwt` and optional `_kfp` cookies for `krill-code.com`. Values stay in
+memory and are never printed or written by the CLI.
 
-Automatic updates have limits:
+### Does the session update automatically?
 
-- Chrome must be able to refresh the Krill web session.
+Cookie synchronization is automatic. Session renewal is **not**.
+
+The current Krill web app keeps `krill_jwt` in both `localStorage` and a
+7-day browser cookie, uses it as a Bearer token, and has no public refresh or
+renew endpoint. The JWT's own `exp` claim controls when the server rejects it;
+the observed token lifetime is about two days.
+
+Therefore:
+
+- Run `krill` after logging in through Chrome: no manual cookie copying.
+- Run `krill` after Chrome refreshes/replaces its own cookie: the CLI reads
+  the latest value automatically.
+- Once the server-side session expires: sign in again in Chrome. There is no
+  credential-only way to extend a revoked or expired JWT.
 - The Linux login keyring must be unlocked when `krill` runs.
-- A completely expired or revoked Krill session still requires signing in
-  again in Chrome.
 - Headless SSH/cron sessions may not have access to your session keyring.
 
 Chrome 136+ changed how the default profile can be debugged. This tool reads
