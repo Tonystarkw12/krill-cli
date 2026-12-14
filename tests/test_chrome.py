@@ -3,6 +3,13 @@ import sys
 import pytest
 
 
+@pytest.fixture(autouse=True)
+def fake_cookie_db(tmp_path, monkeypatch):
+    path = tmp_path / "Cookies"
+    path.write_bytes(b"synthetic-test-database")
+    monkeypatch.setenv("KRILL_CHROME_COOKIE_DB", str(path))
+
+
 class FakeCookie:
     def __init__(self, name, value, domain, expires=None):
         self.name = name
